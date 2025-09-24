@@ -1,24 +1,6 @@
 name: Build and release
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - README.md
-      - screenshots/**
-      - renovate.json
-      - .github/workflows/build-and-release.yaml
-  pull_request:
-    branches:
-      - main
-    paths-ignore:
-      - README.md
-      - screenshots/**
-      - renovate.json
-      - .github/workflows/build-and-release.yaml
-
+on: push
 permissions:
   contents: write
   checks: write
@@ -38,7 +20,7 @@ jobs:
       new_tag: ${{ steps.get_version.outputs.new_tag }}
       changelog: ${{ steps.get_version.outputs.changelog }}
     timeout-minutes: 15
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
         with:
@@ -55,7 +37,8 @@ jobs:
       # Get the version we're building
       - name: Get version
         id: get_version
-        uses: mathieudutour/github-tag-action@a22cf08638b34d5badda920f9daf6e72c477b07b # v6.2
+        uses: 
+          mathieudutour/github-tag-action@a22cf08638b34d5badda920f9daf6e72c477b07b     # v6.2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           dry_run: true
@@ -77,7 +60,9 @@ jobs:
 
       - name: Upload artefacts
         uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4
-        if: ${{ startsWith(github.ref, 'refs/heads/main') && !contains(github.event.head_commit.message, '[skip ci]') && ! contains(github.event.pull_request.title, '[skip ci]') }}
+        if: ${{ startsWith(github.ref, 'refs/heads/main') && 
+          !contains(github.event.head_commit.message, '[skip ci]') && ! 
+          contains(github.event.pull_request.title, '[skip ci]') }}
         with:
           name: gollama
           path: |
@@ -86,7 +71,9 @@ jobs:
       # Publish
       - name: Create a GitHub release
         uses: ncipollo/release-action@2c591bcc8ecdcd2db72b97d6147f871fcd833ba5 # v1
-        if: ${{ startsWith(github.ref, 'refs/heads/main') && !contains(github.event.head_commit.message, '[skip ci]') && ! contains(github.event.pull_request.title, '[skip ci]') }}
+        if: ${{ startsWith(github.ref, 'refs/heads/main') && 
+          !contains(github.event.head_commit.message, '[skip ci]') && ! 
+          contains(github.event.pull_request.title, '[skip ci]') }}
         with:
           tag: ${{ steps.get_version.outputs.new_tag }}
           name: Release ${{ steps.get_version.outputs.new_tag }}
@@ -94,7 +81,9 @@ jobs:
           skipIfReleaseExists: true
           generateReleaseNotes: true
           allowUpdates: true
-          makeLatest: ${{ startsWith(github.ref, 'refs/heads/main') && !contains(github.event.head_commit.message, '[skip ci]') && ! contains(github.event.pull_request.title, '[skip ci]') }}
+          makeLatest: ${{ startsWith(github.ref, 'refs/heads/main') && 
+            !contains(github.event.head_commit.message, '[skip ci]') && ! 
+            contains(github.event.pull_request.title, '[skip ci]') }}
           prerelease: ${{ !startsWith(github.ref, 'refs/heads/main') }}
           # set draft to true if it's a prerelease
           draft: ${{ !startsWith(github.ref, 'refs/heads/main') }}
@@ -107,8 +96,10 @@ jobs:
       # Bump version
       - name: Bump version and push tag
         id: tag_version
-        uses: mathieudutour/github-tag-action@a22cf08638b34d5badda920f9daf6e72c477b07b # v6.2
-        if: ${{ startsWith(github.ref, 'refs/heads/main') && !contains(github.event.head_commit.message, '[skip ci]') }}
+        uses: 
+          mathieudutour/github-tag-action@a22cf08638b34d5badda920f9daf6e72c477b07b     # v6.2
+        if: ${{ startsWith(github.ref, 'refs/heads/main') && 
+          !contains(github.event.head_commit.message, '[skip ci]') }}
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           release_branches: main
@@ -120,7 +111,7 @@ jobs:
 
   # if the workflow is cancelled, don't mark the workflow as failed
   cleanup:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     if: cancelled()
     steps:
       - id: cleanup-cancelled
